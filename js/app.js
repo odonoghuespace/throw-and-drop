@@ -78,11 +78,11 @@ function updateStrip() {
 
 // ---------- loop ----------
 function clock(s) { return s < 10 ? s.toFixed(2) + ' s' : s < 60 ? s.toFixed(1) + ' s' : fmtTime(s); }
-// one picture at time t; dtR (real seconds since the last picture) paces the throw chart's auto zoom
-function paint(dtR) {
+// one picture at time t; dz (seconds since the last picture, sped up on fast forward) paces the throw chart's auto zoom
+function paint(dz) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
-  M.draw(ctx, t, dtR);
+  M.draw(ctx, t, dz);
   updateStrip();
   const done = t >= M.endT;
   const ck = $('#clock'), txt = (done ? 'All down after ' : 't = ') + clock(t) + (rate[mode] !== 1 && !done ? `   (${$('#rate').selectedOptions[0]?.textContent || ''})` : '');
@@ -93,7 +93,7 @@ function frame(now) {
   const dtR = Math.min(0.1, (now - last) / 1000); last = now;
   if (!hold) {
     if (!paused) t = Math.min(t + dtR * rate[mode], M.endT);
-    paint(dtR);
+    paint(paused ? dtR : dtR * Math.max(1, rate[mode]));    // on fast forward the zoom keeps pace with the balls
   }
   requestAnimationFrame(frame);
 }
@@ -196,7 +196,7 @@ function updateWorldsButton() { $('#worldsBtn').textContent = `Worlds (${sel.len
 $('#worldsBtn').addEventListener('click', () => { syncWorldsDialog(); $('#worldsDlg').showModal(); });
 
 // for checking the page from a test script, and for recording a preview frame by frame:
-// render(t, dt) stops the live loop and draws time t, with dt seconds since the last picture; live() starts the loop again
+// render(t, dz) stops the live loop and draws time t, with dz seconds of zoom easing since the last picture; live() starts the loop again
 window.__tdl = {
   get t() { return t; }, set t(v) { t = v; }, get mode() { return mode; }, modes, icons, setMode, setPaused,
   setWorlds(keys) { sel = WORLDS.map(w => w.key).filter(k => keys.includes(k)); worldsChanged(); },

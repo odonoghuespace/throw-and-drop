@@ -77,6 +77,8 @@ export class ThrowMode {
       const k = 1 - Math.exp(-dtR / 0.3);
       c.s = Math.exp(Math.log(c.s) + (Math.log(s) - Math.log(c.s)) * k);
       c.xl += (xl - c.xl) * k;
+      // the easing must not fall behind the balls: zoom out at once if one would leave the chart
+      c.s = Math.min(c.s, (Rr - L - 10) / Math.max(1e-9, ex - c.xl), (gy - top - 10) / Math.max(1e-9, ey));
     }
     c.ox = L - c.xl * c.s; c.oy = gy;
   }
@@ -162,17 +164,28 @@ export class ThrowMode {
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    // balls off the chart: an arrow at the edge
+    // balls off the chart: an arrow at the edge pointing at the ball, with a label. Labels on the same side are stacked
+    // so they never overlap, and each arrow moves with its label.
     ctx.font = `12px ${NUM}`; ctx.textBaseline = 'middle';
+    const offs = [], clear = this.cam.auto ? 0 : 26;        // keep clear of the Auto zoom button at the top right
     for (const r of this.runs) if (r.on && !r.landed) {
       const bx = X(r.cur.x), by = Y(r.cur.y);
       if (bx >= L && bx <= Rr && by >= top) continue;
-      const ex = clamp(bx, L + 10, Rr - 10), ey = clamp(by, top + 10, gy - 10), a = Math.atan2(by - ey, bx - ex);
-      ctx.save(); ctx.translate(ex, ey); ctx.rotate(a);
-      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fillStyle = r.w.colour; ctx.fill(); ctx.restore();
-      ctx.textAlign = ex > Rr - 140 ? 'right' : 'left';
-      const tx = ex + (ctx.textAlign === 'right' ? -12 : 12);
-      haloText(ctx, `${r.w.name}${r.esc ? ': escaping' : ''}  ${fmtLen(r.cur.y)} up`, tx, ey + (ey < top + 20 ? 10 : 0));
+      const ex = clamp(bx, L + 10, Rr - 10), ey = clamp(by, top + 10 + (ex > Rr - 100 ? clear : 0), gy - 10);
+      const below = ey < top + 20 ? 10 : 0;                 // at the top edge the label sits under its arrow
+      offs.push({ r, bx, by, ex, ey, below, right: ex > Rr - 140, ly: ey + below });
+    }
+    for (const right of [true, false]) {
+      let prev = right && clear ? top + 14 : -Infinity;
+      for (const o of offs.filter(o => o.right === right).sort((a, b) => a.ly - b.ly)) {
+        o.ly = Math.max(o.ly, prev + 16); prev = o.ly;
+        if (o.ly > gy - 4) break;
+        const ay = o.ly - o.below;
+        ctx.save(); ctx.translate(o.ex, ay); ctx.rotate(Math.atan2(o.by - ay, o.bx - o.ex));
+        ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fillStyle = o.r.w.colour; ctx.fill(); ctx.restore();
+        ctx.textAlign = right ? 'right' : 'left';
+        haloText(ctx, `${o.r.w.name}${o.r.esc ? ': escaping' : ''}  ${fmtLen(o.r.cur.y)} up`, o.ex + (right ? -12 : 12), o.ly);
+      }
     }
 
     // landing labels under the ground: two rows, nudged apart, each joined to its landing point
