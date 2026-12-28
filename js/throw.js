@@ -1,6 +1,7 @@
 // Throw: one ball per world, thrown left to right from the ground, over familiar objects, all on one equal-scale chart.
 // Height is above the ground under the ball; distance is along the (curved) ground, so small worlds are unrolled flat.
 import { makeThrow, gravity, escapeSpeed } from './physics.js';
+import { makeThrowAir } from './air.js';
 import { SHAPES } from './objects.js';
 import { THROW_OBJECTS } from './data.js';
 import { FONT, NUM, TEXT, TEXT2, TEXT3, BG, clamp, sig, fmtLen, fmtTime, fmtKmh, niceStep, tickLabel, drawDisc, haloText } from './util.js';
@@ -17,12 +18,12 @@ export class ThrowMode {
   title() { return 'How far can you throw a ball?'; }
   sub() {
     return `Thrown at ${this.kmh} km/h (${sig(this.kmh * 0.62137119, 3)} mph), ${this.deg}° up, ` +
-      `${this.order === 'together' ? 'all at once' : 'one after another'} · no air · everything to scale`;
+      `${this.order === 'together' ? 'all at once' : 'one after another'} · ${this.env.air() ? 'Earth-like air' : 'no air'} · everything to scale`;
   }
 
   reset() {
-    const ws = this.env.worlds();
-    this.runs = ws.map(w => ({ w, T: makeThrow(w, this.v, this.deg) }));
+    const ws = this.env.worlds(), air = this.env.air();
+    this.runs = ws.map(w => ({ w, T: air ? makeThrowAir(w, this.v, this.deg) : makeThrow(w, this.v, this.deg) }));
     const bound = this.runs.filter(r => !r.T.escapes && isFinite(r.T.tof));
     this.boundX = bound.length ? Math.max(...bound.map(r => r.T.range)) : 0;
     this.boundY = bound.length ? Math.max(...bound.map(r => r.T.apo)) : 0;
@@ -32,6 +33,7 @@ export class ThrowMode {
       r.esc = esc;
       r.tEnd = esc ? Math.min(Math.max(8, 30 * far / v), 1e8) : T.tof;
       r.dur = esc ? Math.min(r.tEnd, Math.max(5, 1.5 * far / v)) : T.tof;
+      if (T.path) { ({ x: r.px, y: r.py, t: r.pt } = T.path(N)); continue; }   // with air: points evenly spaced along the path
       r.px = new Float64Array(N + 1); r.py = new Float64Array(N + 1); r.pt = new Float64Array(N + 1);
       for (let i = 0; i <= N; i++) {
         const t = r.tEnd * (esc ? (i / N) ** 2 : i / N), p = T.at(t);
@@ -107,7 +109,7 @@ export class ThrowMode {
     ctx.stroke(); ctx.restore();
     ctx.font = `11px ${NUM}`; ctx.fillStyle = TEXT3; ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
-    for (let y = Math.max(step, Math.ceil(((oy - gy) / s) / step) * step); y <= yTop; y += step) if (Y(y) > top + 6) ctx.fillText(tickLabel(y, step), L - 7, Y(y));
+    for (let y = Math.max(step, Math.ceil(((oy - gy) / s) / step) * step); y <= yTop; y += step) if (Y(y) > top + 16) ctx.fillText(tickLabel(y, step), L - 7, Y(y));   // clear of 'height'
     ctx.textAlign = 'center';
     if (Y(0) < P.b - 14) for (let x = x0; x <= x1; x += step) ctx.fillText(tickLabel(x, step), X(x), Y(0) + 12);
     ctx.textAlign = 'right'; ctx.fillText('height', L - 7, top + 4);
@@ -264,7 +266,7 @@ export class ThrowMode {
       head: ['World', 'Gravity (m/s²)', 'Range', 'Highest point', 'Time in the air'],
       rows: this.runs.map(r => [r.w.name, sig(gravity(r.w), 3),
         r.esc ? 'escapes' : fmtLen(r.T.range, 4), r.esc ? '—' : fmtLen(r.T.apo, 4), r.esc ? 'never lands' : fmtTime(r.T.tof)]),
-      note: `Thrown at ${this.kmh} km/h, ${this.deg}° above the ground, from ground level. No air.`,
+      note: `Thrown at ${this.kmh} km/h, ${this.deg}° above the ground, from ground level. ${this.env.airNote()}`,
     };
   }
 }

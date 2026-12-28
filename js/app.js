@@ -8,11 +8,13 @@ import { sig, fmtTime, BG } from './util.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const cv = $('#scene'), ctx = cv.getContext('2d');
 const icons = {};
-let sel = PRESETS[0].keys.slice();
+let sel = PRESETS[0].keys.slice(), air = false;
 const env = {
   icons, plot: { l: 0, r: 100, t: 0, b: 100 },
   worlds: () => sel.map(k => BY_KEY[k]),
   autoButton: on => { $('#autoZoom').hidden = !on; },
+  air: () => air,
+  airNote: () => air ? 'Earth-like air: a 145 g ball 7.4 cm across (a baseball’s mass and size), in still air as dense as Earth’s at sea level (1.225 kg/m³) on every world.' : 'No air.',
 };
 const modes = { throw: new ThrowMode(env), drop: new DropMode(env) };
 const rate = { throw: 1, drop: 1 };
@@ -24,9 +26,20 @@ function layout() {
   W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1);
   const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-  const ctl = $('#controls');
+  // keep the bar clear of the "More animations" link: centred if there is room, else just right of the link,
+  // else the link moves under the bar
+  const ctl = $('#controls'), ma = $('.more-anim');
+  ctl.style.left = ''; ctl.style.transform = ''; ma.style.top = '';
+  let below = 0;
+  if (!ctl.hidden && !ma.hidden) {
+    const lr = ma.getBoundingClientRect().right + 10, cr = ctl.getBoundingClientRect();
+    if (cr.left < lr) {
+      if (W - 8 - lr >= cr.width) { ctl.style.left = lr + 'px'; ctl.style.transform = 'none'; }
+      else { ma.style.top = (cr.bottom + 5) + 'px'; below = ma.getBoundingClientRect().height + 4; }
+    }
+  }
   const ctlB = ctl.hidden ? 0 : ctl.getBoundingClientRect().bottom;
-  $('#head').style.top = (ctlB + 6) + 'px';
+  $('#head').style.top = (ctlB + 6 + below) + 'px';
   const hb = $('#head').getBoundingClientRect().bottom, fb = $('.foot').getBoundingClientRect().top;
   env.plot = { l: 12, r: W - 12, t: hb + 8, b: Math.min(H - 6, fb - 2) };
   const az = $('#autoZoom'); az.style.top = (hb + 12) + 'px';
@@ -104,6 +117,9 @@ $('#rate').addEventListener('change', e => { rate[mode] = Number(e.target.value)
 $('#pause').addEventListener('click', () => setPaused(!paused));
 function setPaused(p) { paused = p; $('#pause').textContent = p ? '▶' : '❚❚'; $('#pause').setAttribute('aria-label', p ? 'Play' : 'Pause'); }
 $('#restart').addEventListener('click', () => { restart(); setPaused(false); });
+// Earth-like air on every world, or none (as in the video)
+function setAir(on) { air = on; $('#air').setAttribute('aria-pressed', on); restart(); }
+$('#air').addEventListener('click', () => setAir(!air));
 
 const tSpeed = $('#tSpeed'), tAngle = $('#tAngle');
 function throwInputs() {
@@ -133,6 +149,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'r' || e.key === 'R') { restart(); setPaused(false); }
   else if (e.key === 'h' || e.key === 'H') hideControls(!$('#controls').hidden);
   else if (e.key === '1') setMode('throw'); else if (e.key === '2') setMode('drop');
+  else if (e.key === 'e' || e.key === 'E') setAir(!air);
   else if ((e.key === 'a' || e.key === 'A') && M.autoZoom) M.autoZoom();
 });
 
@@ -198,7 +215,7 @@ $('#worldsBtn').addEventListener('click', () => { syncWorldsDialog(); $('#worlds
 // for checking the page from a test script, and for recording a preview frame by frame:
 // render(t, dz) stops the live loop and draws time t, with dz seconds of zoom easing since the last picture; live() starts the loop again
 window.__tdl = {
-  get t() { return t; }, set t(v) { t = v; }, get mode() { return mode; }, modes, icons, setMode, setPaused,
+  get t() { return t; }, set t(v) { t = v; }, get mode() { return mode; }, get air() { return air; }, modes, icons, setMode, setPaused, setAir,
   setWorlds(keys) { sel = WORLDS.map(w => w.key).filter(k => keys.includes(k)); worldsChanged(); },
   render(tNew, dt) { hold = true; t = Math.min(tNew, M.endT); paint(dt); },
   live() { hold = false; last = performance.now(); },

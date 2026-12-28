@@ -24,7 +24,7 @@ body.mode-throw canvas.drag { cursor: grabbing; }
 .seg button { border-radius: 0; margin-left: -1px; }
 .seg button:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
 .seg button:last-child { border-radius: 0 5px 5px 0; }
-.seg button[aria-pressed=true] { background: #f2b705; border-color: #f2b705; color: #111; }
+.seg button[aria-pressed=true], #air[aria-pressed=true] { background: #f2b705; border-color: #f2b705; color: #111; }
 #pause { min-width: 2.4em; }
 #show { position: fixed; right: 10px; top: 10px; z-index: 3; opacity: .6; }
 #show:hover { opacity: 1; }
@@ -78,6 +78,7 @@ dialog h2 { margin: 0 0 .5em; font-size: 18px; }
 dialog h3 { margin: 1em 0 .3em; font-size: 14px; color: #f2b705; }
 dialog ul { margin: 0; padding-left: 1.2em; }
 dialog a { color: #8fd0e6; }
+dialog sub { line-height: 0; }
 dialog button { padding: 4px 14px; font: inherit; color: #e8eaee; background: #16202b; border: 1px solid #33414f; border-radius: 5px; cursor: pointer; }
 dialog button:hover { border-color: #f2b705; }
 dialog form { margin-top: 1em; text-align: right; }
@@ -98,6 +99,11 @@ dialog form { margin-top: 1em; text-align: right; }
 #tableBody .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
 #tableBody .note { color: #9aa4ae; font-size: 13px; }
 
+/* laptops: tighter, so the whole bar still fits on one line */
+@media (max-width: 1440px) and (min-width: 761px) {
+  .controls > * { margin: 0 5px; }
+  .controls input[type=range] { width: 96px; }
+}
 @media (max-width: 760px) {
   .controls > * { margin: 0 4px; }
   .controls > .sep { display: none; }

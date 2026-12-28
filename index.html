@@ -6,7 +6,7 @@
   <title>Throw and Drop</title>
   <meta name="description" content="Throw a ball and drop a ball on the Sun, planets, moons and small worlds, side by side and to scale.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M3 29 Q16 -6 29 29%22 fill=%22none%22 stroke=%22%23f2b705%22 stroke-width=%223%22/%3E%3Ccircle cx=%2223%22 cy=%2213%22 r=%224.5%22 fill=%22%233399ff%22/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body class="mode-throw">
   <canvas id="scene" role="img" aria-label="Balls thrown or dropped on different worlds, to scale"></canvas>
@@ -26,6 +26,7 @@
     </div>
     <label class="pick" data-show="drop" hidden>From <select id="dHeight" aria-label="Drop height"></select></label>
     <button type="button" id="worldsBtn" title="Choose the worlds">Worlds</button>
+    <button type="button" id="air" aria-pressed="false" title="Give every world air like Earth’s at sea level (E)">Earth-like air</button>
     <span class="sep" aria-hidden="true"></span>
     <label class="pick">Speed
       <select id="rate" aria-label="Playback speed">
@@ -84,13 +85,22 @@
     <h2>Sources and method</h2>
     <h3>Physics</h3>
     <ul>
-      <li>Each world is a sphere that pulls like a point at its centre. There is no air and the world does not spin: surface gravity is GM/R² at the radius used, as in the video (“surface gravity at equator, not including rotational acceleration”).</li>
-      <li>Paths are worked out exactly as two-body (Kepler) orbits, not with the flat-ground formulas, so they stay right when a throw is long enough for the world’s curve to matter, or fast enough to escape.</li>
+      <li>Each world is a sphere that pulls like a point at its centre, and it does not spin: surface gravity is GM/R² at the radius used, as in the video (“surface gravity at equator, not including rotational acceleration”). There is no air unless Earth-like air is on (see below).</li>
+      <li>Without air, paths are worked out exactly as two-body (Kepler) orbits, not with the flat-ground formulas, so they stay right when a throw is long enough for the world’s curve to matter, or fast enough to escape.</li>
       <li>Throw: from ground level, at the speed and angle set (the video used 72 km/h, 45 mph, at 45°). Distance is measured along the ground and height above the ground beneath the ball, so on small worlds the curved ground is drawn unrolled flat.</li>
       <li>Drop: let go from rest. The ground in each column is drawn with its true curvature at the scale shown; on most worlds it looks flat.</li>
-      <li>A throw that is faster than the world’s escape speed, √(2GM/R), never comes down: at 72 km/h that happens on Phobos, Deimos and Bennu.</li>
+      <li>Without air, a throw that is faster than the world’s escape speed, √(2GM/R), never comes down: at 72 km/h that happens on Phobos, Deimos and Bennu.</li>
       <li>Gas giants have no solid surface: their “ground” is the 1-bar level, where their radius is measured. The Sun’s is its visible surface.</li>
       <li>Balls are drawn larger than life so they can be seen. Everything else is to scale: each view uses one scale for height and distance.</li>
+    </ul>
+    <h3>Earth-like air</h3>
+    <ul>
+      <li>A what-if: every world gets the same still air, as dense as Earth’s at sea level (1.225&nbsp;kg/m³ at 15&nbsp;°C, from the US Standard Atmosphere 1976), and the same at every height, so only gravity differs. Real air is very different: Venus’s is about 50 times denser than Earth’s and Titan’s about 4 times, Mars’s is about 60 times thinner, and most of the others have none.</li>
+      <li>The ball has a baseball’s mass and size: 145&nbsp;g and 7.4&nbsp;cm across. It does not spin, and buoyancy (0.2% of its weight) is left out.</li>
+      <li>Drag is ½ρC<sub>D</sub>Av², against the ball’s motion. C<sub>D</sub> is a smooth sphere’s, from Clift and Gauvin’s (1971) fit to the standard drag curve: 0.4 to 0.5 at throwing speeds, and higher (0.6 to 1) in the very slow falls on Bennu.</li>
+      <li>Air sets the fastest a ball can fall, its terminal speed, where drag equals its weight: 33&nbsp;m/s (120&nbsp;km/h) on Earth, 8.4&nbsp;m/s on Pluto and 8.7&nbsp;cm/s on Bennu.</li>
+      <li>Drag also slows a thrown ball below escape speed within a few hundred metres, so with air on even the balls thrown on Phobos, Deimos and Bennu come back down: on Bennu after about 10 hours, at 72&nbsp;km/h.</li>
+      <li>With drag there is no exact formula, so these paths are worked out step by step (a Dormand–Prince Runge–Kutta integrator with error control), under the same gravity as without air.</li>
     </ul>
     <h3>Worlds</h3>
     <ul>
@@ -118,6 +128,6 @@
     <form method="dialog"><button>Close</button></form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

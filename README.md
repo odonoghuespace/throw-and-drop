@@ -13,11 +13,14 @@ An interactive version of James O'Donoghue's animation *How far can we throw a b
   - Everything is on one chart, with the same scale across and up.
   - Familiar objects stand at their real size along the ground: a person, a car, a London bus, a Boeing 737-800, the Leaning Tower of Pisa, the Great Pyramid, the Eiffel Tower, the Burj Khalifa and the Golden Gate Bridge.
   - The chart zooms out as the balls fly. Drag to pan, scroll to zoom, and double-click (or press **A**) to fit everything again. Point at a path for its numbers.
-  - At 72 km/h the ball escapes Phobos, Deimos and Bennu.
+  - Without air, at 72 km/h the ball escapes Phobos, Deimos and Bennu.
 - **Drop:** a ball let go from rest on every world at the same moment.
   - The height runs from 1.75 m up to the Burj Khalifa's 828 m.
   - Each world gets a column, all at one shared scale, with faded balls at equal time steps.
   - Each column's ground is drawn with its true curvature at that scale.
+- **Earth-like air:** a button (or **E**) gives every world the same still air, as dense as Earth's at sea level, so you can see what drag does when only gravity differs.
+  - It works in both modes. Off by default, as in the video.
+  - With air, every ball comes back down, even on Phobos, Deimos and Bennu.
 - **Worlds:** the video's ten to start with (Mercury to Pluto, with the Moon), or any of 26:
   - the Sun and the eight planets
   - the Moon, Phobos, Deimos, Io, Europa, Ganymede, Callisto, Mimas, Enceladus, Titan, Miranda, Triton and Charon
@@ -25,18 +28,25 @@ An interactive version of James O'Donoghue's animation *How far can we throw a b
 - **Controls:**
   - **Table** gives the numbers.
   - **Speed** sets the playback, from 1/10 to 10,000×.
-  - Space pauses, **R** starts again, **H** hides the controls, and **1** and **2** switch modes.
+  - Space pauses, **R** starts again, **H** hides the controls, **E** turns Earth-like air on and off, and **1** and **2** switch modes.
 
 ## Method and sources
 
 **Physics**
-- Each world pulls like a point mass at its centre. There is no air and no spin, so surface gravity is GM/R², as in the video ("surface gravity at equator, not including rotational acceleration").
-- Throws are exact two-body (Kepler) orbits, from a universal-variable propagator. They stay right for long throws on small worlds and for throws that escape.
-- Drops use exact radial Kepler motion.
+- Each world pulls like a point mass at its centre and does not spin, so surface gravity is GM/R², as in the video ("surface gravity at equator, not including rotational acceleration").
+- Without air, throws are exact two-body (Kepler) orbits, from a universal-variable propagator. They stay right for long throws on small worlds and for throws that escape.
+- Without air, drops use exact radial Kepler motion.
 - Checked against a numerical integration (SciPy DOP853, rtol 10⁻¹³): the app agrees to 1 part in 10⁷ or better for all 26 worlds.
 - Distance is measured along the ground, and height above the ground under the ball.
 - The gas giants have no solid surface, so their ground is the 1-bar level. The Sun's ground is its visible surface.
 - Balls are drawn larger than life so they can be seen. Everything else is to scale.
+
+**Earth-like air**
+- A what-if: every world gets still air as dense as Earth's at sea level (1.225 kg/m³ at 15 °C, from the US Standard Atmosphere 1976), the same at every height.
+- The ball has a baseball's mass and size (145 g, 7.4 cm across) and does not spin. Buoyancy (0.2% of its weight) is left out.
+- Drag is ½ρC<sub>D</sub>Av², with a smooth sphere's drag coefficient from Clift & Gauvin (1971). That gives a terminal speed of 33 m/s on Earth.
+- With drag there is no exact formula, so the paths are integrated numerically (Dormand–Prince 5(4) Runge–Kutta with error control). The landing and the highest point are found to the same accuracy within their steps.
+- Checked against an independent SciPy DOP853 integration (rtol 10⁻¹³) for all 26 worlds and the slider extremes: landing times, ranges and highest points agree to 1 part in 10⁹ or better.
 
 **Worlds**
 - Planets and Pluto: NASA JPL Solar System Dynamics, [Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html). Masses are turned into GM with G = 6.67430 × 10⁻¹¹. Planets use the equatorial radius, Pluto its mean radius.

@@ -1,6 +1,7 @@
 // Drop: a ball let go from rest at the same height on every world, side by side, at one shared scale.
 // Each column's ground is that world's surface with its true curvature at this scale.
 import { makeRadial, gravity } from './physics.js';
+import { makeDropAir } from './air.js';
 import { SHAPES } from './objects.js';
 import { DROP_HEIGHTS } from './data.js';
 import { FONT, NUM, TEXT, TEXT2, TEXT3, BG, clamp, sig, fmtLen, fmtTime, fmtSpeed, fmtKmh, niceStep, tickLabel, drawGround, columnHead, bandLayout, headHeight } from './util.js';
@@ -11,12 +12,13 @@ export class DropMode {
   constructor(env) { this.env = env; this.hi = DROP_HEIGHTS.findIndex(d => d.def); this.runs = []; this.endT = 0; }
   get D() { return DROP_HEIGHTS[this.hi]; }
   title() { return 'Dropping a ball on other worlds'; }
-  sub() { return `Let go from ${this.D.short} up (${this.D.label}), all at the same moment · faded balls every ${fmtTime(this.ghost)} · no air · everything to scale`; }
+  sub() { return `Let go from ${this.D.short} up (${this.D.label}), all at the same moment · faded balls every ${fmtTime(this.ghost)} · ${this.env.air() ? 'Earth-like air' : 'no air'} · everything to scale`; }
 
   reset() {
-    const H = this.D.h;
+    const H = this.D.h, air = this.env.air();
+    this.air = air;
     this.runs = this.env.worlds().map(w => {
-      const F = makeRadial(w, H, 0);
+      const F = air ? makeDropAir(w, H) : makeRadial(w, H, 0);
       return { w, F, tLand: F.tLand, vImp: Math.abs(F.at(F.tLand).v) };
     });
     const tmin = Math.min(...this.runs.map(r => r.tLand));
@@ -103,15 +105,16 @@ export class DropMode {
     const w = r.w;
     return `<b>${w.name}</b> <span class="g">g = ${sig(gravity(w), 3)} m/s²</span><br>` +
       `Falls ${fmtLen(this.D.h)} in ${fmtTime(r.tLand)}<br>Hits the ground at ${fmtSpeed(r.vImp)} (${fmtKmh(r.vImp)})` +
+      (r.F.vt ? `<br><span class="g">In this air it can never fall faster than ${fmtSpeed(r.F.vt)}</span>` : '') +
       (w.surface === 'gas' ? '<br><span class="g">No solid surface: the ground here is the 1-bar level</span>' : '');
   }
   setHover() {}
 
   table() {
     return {
-      head: ['World', 'Gravity (m/s²)', 'Fall time', 'Hits the ground at', ''],
-      rows: this.runs.map(r => [r.w.name, sig(gravity(r.w), 3), fmtTime(r.tLand), fmtSpeed(r.vImp), fmtKmh(r.vImp)]),
-      note: `Dropped from rest, ${fmtLen(this.D.h)} up (${this.D.label}). No air.`,
+      head: ['World', 'Gravity (m/s²)', 'Fall time', 'Hits the ground at', '', ...(this.air ? ['Terminal speed'] : [])],
+      rows: this.runs.map(r => [r.w.name, sig(gravity(r.w), 3), fmtTime(r.tLand), fmtSpeed(r.vImp), fmtKmh(r.vImp), ...(this.air ? [fmtSpeed(r.F.vt)] : [])]),
+      note: `Dropped from rest, ${fmtLen(this.D.h)} up (${this.D.label}). ${this.env.airNote()}${this.air ? ' Terminal speed: the fastest the ball can fall there, where drag equals its weight.' : ''}`,
     };
   }
 }
