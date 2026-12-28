@@ -22,7 +22,7 @@
     <label class="pick" data-show="throw">Angle <input type="range" id="tAngle" min="5" max="85" step="1" value="45" aria-label="Angle above the ground"> <output id="tAngleOut">45°</output></label>
     <div class="seg" data-show="throw" role="group" aria-label="Throw">
       <button type="button" data-order="together" aria-pressed="true" title="Every world throws at the same moment">All at once</button>
-      <button type="button" data-order="sequence" aria-pressed="false" title="One world after another, as in the video">One by one</button>
+      <button type="button" data-order="sequence" aria-pressed="false" title="One world after another">One by one</button>
     </div>
     <label class="pick" data-show="drop" hidden>From <select id="dHeight" aria-label="Drop height"></select></label>
     <button type="button" id="worldsBtn" title="Choose the worlds">Worlds</button>
@@ -85,9 +85,9 @@
     <h2>Sources and method</h2>
     <h3>Physics</h3>
     <ul>
-      <li>Each world is a sphere that pulls like a point at its centre, and it does not spin: surface gravity is GM/R² at the radius used, as in the video (“surface gravity at equator, not including rotational acceleration”). There is no air unless Earth-like air is on (see below).</li>
+      <li>Each world is a sphere that pulls like a point at its centre, and it does not spin: surface gravity is GM/R² at the radius used. There is no air unless Earth-like air is on (see below).</li>
       <li>Without air, paths are worked out exactly as two-body (Kepler) orbits, not with the flat-ground formulas, so they stay right when a throw is long enough for the world’s curve to matter, or fast enough to escape.</li>
-      <li>Throw: from ground level, at the speed and angle set (the video used 72 km/h, 45 mph, at 45°). Distance is measured along the ground and height above the ground beneath the ball, so on small worlds the curved ground is drawn unrolled flat.</li>
+      <li>Throw: from ground level, at the speed and angle set (72&nbsp;km/h at 45° to start). Distance is measured along the ground and height above the ground beneath the ball, so on small worlds the curved ground is drawn unrolled flat.</li>
       <li>Drop: let go from rest. The ground in each column is drawn with its true curvature at the scale shown; on most worlds it looks flat.</li>
       <li>Without air, a throw that is faster than the world’s escape speed, √(2GM/R), never comes down: at 72 km/h that happens on Phobos, Deimos and Bennu.</li>
       <li>Gas giants have no solid surface: their “ground” is the 1-bar level, where their radius is measured. The Sun’s is its visible surface.</li>
@@ -111,7 +111,7 @@
     </ul>
     <h3>Familiar objects</h3>
     <ul>
-      <li>Drawn as simplified outlines at their real height and length: person 1.75 m; car 3.5 × 1.5 m (as in the video); New Routemaster London bus 11.2 m long, 4.4 m high; Boeing 737-800 39.5 m long, 12.5 m high; Leaning Tower of Pisa 56 m, 15.5 m across, leaning 4°; Great Pyramid of Giza 138.5 m now (146.6 m when built), base 230.3 m; Eiffel Tower 330 m, base 125 m, floors at 57.6, 115.7 and 276.1 m; Burj Khalifa 828 m; Golden Gate Bridge 2,737 m long, main span 1,280 m, towers 227 m, deck 67 m above the water; Big Ben (Elizabeth Tower) 96 m; diving platform 10 m.</li>
+      <li>Drawn as simplified outlines at their real height and length: person 1.75 m; car 3.5 × 1.5 m; New Routemaster London bus 11.2 m long, 4.4 m high; Boeing 737-800 39.5 m long, 12.5 m high; Leaning Tower of Pisa 56 m, 15.5 m across, leaning 4°; Great Pyramid of Giza 138.5 m now (146.6 m when built), base 230.3 m; Eiffel Tower 330 m, base 125 m, floors at 57.6, 115.7 and 276.1 m; Burj Khalifa 828 m; Golden Gate Bridge 2,737 m long, main span 1,280 m, towers 227 m, deck 67 m above the water; Big Ben (Elizabeth Tower) 96 m; diving platform 10 m.</li>
       <li>Their widths and shapes are close but not survey-exact (the Burj Khalifa’s and the Eiffel Tower’s profiles especially).</li>
     </ul>
     <h3>Images of the worlds</h3>
@@ -128,6 +128,6 @@
     <form method="dialog"><button>Close</button></form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

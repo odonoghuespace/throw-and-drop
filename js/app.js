@@ -117,7 +117,7 @@ $('#rate').addEventListener('change', e => { rate[mode] = Number(e.target.value)
 $('#pause').addEventListener('click', () => setPaused(!paused));
 function setPaused(p) { paused = p; $('#pause').textContent = p ? '▶' : '❚❚'; $('#pause').setAttribute('aria-label', p ? 'Play' : 'Pause'); }
 $('#restart').addEventListener('click', () => { restart(); setPaused(false); });
-// Earth-like air on every world, or none (as in the video)
+// Earth-like air on every world, or none
 function setAir(on) { air = on; $('#air').setAttribute('aria-pressed', on); restart(); }
 $('#air').addEventListener('click', () => setAir(!air));
 

@@ -39,7 +39,7 @@ export const WORLDS = [
 export const BY_KEY = Object.fromEntries(WORLDS.map(x => [x.key, x]));
 
 export const PRESETS = [
-  { id: 'video', label: 'The video’s 10', keys: ['mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] },
+  { id: 'start', label: 'Planets, Moon and Pluto', keys: ['mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'] },
   { id: 'planets', label: 'Planets', keys: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] },
   { id: 'moons', label: 'Moons', keys: ['moon', 'phobos', 'deimos', 'io', 'europa', 'ganymede', 'callisto', 'mimas', 'enceladus', 'titan', 'miranda', 'triton', 'charon'] },
   { id: 'small', label: 'Small worlds', keys: ['phobos', 'deimos', 'ceres', 'vesta', 'mimas', 'enceladus', 'miranda', 'pluto', 'charon', 'bennu'] },
@@ -51,7 +51,7 @@ export const GROUPS = [
 ];
 
 // Throw: familiar objects along the ground, x = distance of the object's left end from the throw (m).
-// Placed so the video's ten throws (72 km/h at 45 degrees) clear them.
+// Placed so the ten starting throws (the planets, the Moon and Pluto at 72 km/h, 45 degrees, no air) clear them.
 export const THROW_OBJECTS = [
   { shape: 'person', x: -1.0 }, { shape: 'car', x: 4 }, { shape: 'bus', x: 18 }, { shape: 'b737', x: 50 },
   { shape: 'pisa', x: 118 }, { shape: 'pyramid', x: 270 }, { shape: 'eiffel', x: 700 }, { shape: 'burj', x: 1600 },

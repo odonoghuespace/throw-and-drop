@@ -19,9 +19,9 @@ An interactive version of James O'Donoghue's animation *How far can we throw a b
   - Each world gets a column, all at one shared scale, with faded balls at equal time steps.
   - Each column's ground is drawn with its true curvature at that scale.
 - **Earth-like air:** a button (or **E**) gives every world the same still air, as dense as Earth's at sea level, so you can see what drag does when only gravity differs.
-  - It works in both modes. Off by default, as in the video.
+  - It works in both modes, and is off to start with.
   - With air, every ball comes back down, even on Phobos, Deimos and Bennu.
-- **Worlds:** the video's ten to start with (Mercury to Pluto, with the Moon), or any of 26:
+- **Worlds:** the planets, the Moon and Pluto to start with, or any of 26:
   - the Sun and the eight planets
   - the Moon, Phobos, Deimos, Io, Europa, Ganymede, Callisto, Mimas, Enceladus, Titan, Miranda, Triton and Charon
   - Ceres, Vesta, Pluto and Bennu
@@ -33,7 +33,7 @@ An interactive version of James O'Donoghue's animation *How far can we throw a b
 ## Method and sources
 
 **Physics**
-- Each world pulls like a point mass at its centre and does not spin, so surface gravity is GM/R², as in the video ("surface gravity at equator, not including rotational acceleration").
+- Each world pulls like a point mass at its centre and does not spin, so surface gravity is GM/R².
 - Without air, throws are exact two-body (Kepler) orbits, from a universal-variable propagator. They stay right for long throws on small worlds and for throws that escape.
 - Without air, drops use exact radial Kepler motion.
 - Checked against a numerical integration (SciPy DOP853, rtol 10⁻¹³): the app agrees to 1 part in 10⁷ or better for all 26 worlds.
