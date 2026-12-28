@@ -1,0 +1,106 @@
+{
+ "sun": {
+  "disc": 0.98,
+  "mean": "#f17f26"
+ },
+ "mercury": {
+  "disc": 0.98,
+  "mean": "#838383"
+ },
+ "venus": {
+  "disc": 0.98,
+  "mean": "#e2bb7e"
+ },
+ "earth": {
+  "disc": 0.98,
+  "mean": "#707884"
+ },
+ "moon": {
+  "disc": 0.98,
+  "mean": "#757373"
+ },
+ "mars": {
+  "disc": 0.98,
+  "mean": "#af573a"
+ },
+ "phobos": {
+  "disc": 0.98,
+  "mean": "#737373"
+ },
+ "deimos": {
+  "disc": 0.98,
+  "mean": "#777777"
+ },
+ "ceres": {
+  "disc": 0.98,
+  "mean": "#6d6d6d"
+ },
+ "vesta": {
+  "disc": 0.98,
+  "mean": "#5c5c5c"
+ },
+ "jupiter": {
+  "disc": 0.98,
+  "mean": "#bfb5a9"
+ },
+ "io": {
+  "disc": 0.98,
+  "mean": "#d0ae63"
+ },
+ "europa": {
+  "disc": 0.98,
+  "mean": "#b3b3b3"
+ },
+ "ganymede": {
+  "disc": 0.98,
+  "mean": "#8e8e8e"
+ },
+ "callisto": {
+  "disc": 0.98,
+  "mean": "#727272"
+ },
+ "saturn": {
+  "disc": 0.4310344827586207,
+  "mean": "#e7cfa9"
+ },
+ "mimas": {
+  "disc": 0.98,
+  "mean": "#747474"
+ },
+ "enceladus": {
+  "disc": 0.98,
+  "mean": "#a7a7a7"
+ },
+ "titan": {
+  "disc": 0.98,
+  "mean": "#c0622e"
+ },
+ "uranus": {
+  "disc": 0.98,
+  "mean": "#a1d1d9"
+ },
+ "miranda": {
+  "disc": 0.98,
+  "mean": "#636363"
+ },
+ "neptune": {
+  "disc": 0.98,
+  "mean": "#3e6fca"
+ },
+ "triton": {
+  "disc": 0.98,
+  "mean": "#8b8781"
+ },
+ "pluto": {
+  "disc": 0.98,
+  "mean": "#7b635d"
+ },
+ "charon": {
+  "disc": 0.98,
+  "mean": "#868686"
+ },
+ "bennu": {
+  "disc": 0.9,
+  "mean": "#4f4d4a"
+ }
+}
